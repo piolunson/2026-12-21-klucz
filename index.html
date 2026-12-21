@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klucz — hasło, które da się powiedzieć na głos</title>
+  <meta name="description" content="Generator haseł z polskich słów i ze znaków. Liczy w przeglądarce, niczego nie wysyła i nie zapisuje haseł.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f0e7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12110e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e6b52'/%3E%3Ccircle cx='12' cy='16' r='3.2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M15 16h10M21 16v3.2M25 16v3.2' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Klucz</p>
+      <h1>Hasło, które da się powiedzieć na głos</h1>
+      <p class="lede">Losuje frazę z polskich słów albo klasyczne hasło ze znaków. Zostaje na tej karcie — nic nie jest wysyłane ani zapisywane.</p>
+    </header>
+
+    <noscript>
+      <p class="banner">Klucz potrzebuje JavaScriptu. Hasło i tak powstaje tylko na tym urządzeniu, bez serwera.</p>
+    </noscript>
+
+    <section class="card" aria-labelledby="secret-title">
+      <div class="switch" role="radiogroup" aria-label="Rodzaj hasła">
+        <label class="opt">
+          <input type="radio" name="mode" value="phrase" checked>
+          <span>Frazy</span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="mode" value="chars">
+          <span>Znaki</span>
+        </label>
+      </div>
+
+      <div class="secret-head">
+        <h2 id="secret-title">Twoje hasło</h2>
+        <p id="net" class="net"></p>
+      </div>
+
+      <div id="secret" class="secret" translate="no" lang="zxx"></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p id="secret-help" class="help"></p>
+
+      <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+      <p id="verdict" class="verdict"></p>
+      <ul class="times">
+        <li id="online"></li>
+        <li id="offline"></li>
+      </ul>
+      <p id="advice" class="advice"></p>
+
+      <div class="actions">
+        <button type="button" id="generate" class="primary">Nowe hasło</button>
+        <button type="button" id="copy">Kopiuj</button>
+        <button type="button" id="clear" class="ghost">Wyczyść</button>
+      </div>
+      <p id="feedback" class="feedback" role="status"></p>
+    </section>
+
+    <form id="settings" class="card" autocomplete="off">
+      <h2>Ustawienia</h2>
+      <p class="help">Zostają w tej przeglądarce. Hasło — nie.</p>
+
+      <div id="phrase-settings" class="stack">
+        <div class="field">
+          <div class="field-top">
+            <label for="words">Liczba słów</label>
+            <output id="words-out" for="words">6</output>
+          </div>
+          <input id="words" type="range" min="3" max="8" step="1" value="6">
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="separator">Separator</label>
+            <select id="separator">
+              <option value="-">Myślnik</option>
+              <option value=" ">Spacja</option>
+              <option value=".">Kropka</option>
+              <option value="">Złączone</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="caps">Wielkość liter</label>
+            <select id="caps">
+              <option value="none">Małe</option>
+              <option value="title">Wielka na początku</option>
+              <option value="random">Losowa wielkość</option>
+            </select>
+          </div>
+        </div>
+        <label class="check">
+          <input id="digit" type="checkbox">
+          <span>Doklej jedną cyfrę do losowego słowa</span>
+        </label>
+        <label class="check">
+          <input id="symbol" type="checkbox">
+          <span>Doklej jeden znak specjalny</span>
+        </label>
+      </div>
+
+      <div id="char-settings" class="stack" hidden>
+        <div class="field">
+          <div class="field-top">
+            <label for="length">Długość</label>
+            <output id="length-out" for="length">16</output>
+          </div>
+          <input id="length" type="range" min="8" max="64" step="1" value="16">
+        </div>
+        <label class="check"><input id="lower" type="checkbox" checked><span>Małe litery</span></label>
+        <label class="check"><input id="upper" type="checkbox" checked><span>Wielkie litery</span></label>
+        <label class="check"><input id="numbers" type="checkbox" checked><span>Cyfry</span></label>
+        <label class="check"><input id="specials" type="checkbox"><span>Znaki specjalne</span></label>
+        <label class="check"><input id="avoid" type="checkbox" checked><span>Bez znaków łatwych do pomylenia (0, O, o, 1, I, l, L)</span></label>
+      </div>
+    </form>
+
+    <details class="card">
+      <summary>Jak liczę siłę</summary>
+      <div class="prose">
+        <p>Lista ma 1024 słowa, więc każde losowe słowo dokłada dokładnie 10 bitów. Słowa są bez polskich znaków — da się je wpisać na obcej klawiaturze. Lista jest jawna. Chroni liczba kombinacji, nie tajny słownik.</p>
+        <p>Wielka litera na początku każdego słowa nie zwiększa siły, bo wynika z ustawienia. Losowa wielkość dokłada 1 bit na słowo. Cyfra dokłada wybór słowa i cyfry od 0 do 9. Znak specjalny działa tak samo.</p>
+        <p>Szacunek „szybki skrót” zakłada, że atakujący zna te zasady i sprawdza bilion kandydatów na sekundę. Zwykłe logowanie jest wolniejsze, bo serwis ogranicza próby. Przy hasłach ze znaków pasek pokazuje oszacowanie bez korekty na wymóg „po jednym znaku z zestawu”.</p>
+      </div>
+    </details>
+
+    <footer>
+      <p>Klawisz <kbd>N</kbd> losuje nowe hasło, gdy kursor nie jest w polu.</p>
+      <p><a href="https://piolunson.github.io/daily-apps/">Inne codzienne narzędzia</a></p>
+    </footer>
+  </main>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
